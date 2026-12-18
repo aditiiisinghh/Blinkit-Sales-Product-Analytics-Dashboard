@@ -1,0 +1,29 @@
+"""Pure data transformations for the retail dashboard."""
+import pandas as pd
+
+REQUIRED = {'date', 'product', 'category', 'outlet', 'quantity', 'unit_price'}
+
+def prepare(frame):
+    missing = REQUIRED - set(frame.columns)
+    if missing:
+        raise ValueError(f'Missing columns: {sorted(missing)}')
+    data = frame.copy()
+    data['date'] = pd.to_datetime(data['date'], errors='coerce')
+    for column in ['quantity', 'unit_price']:
+        data[column] = pd.to_numeric(data[column], errors='coerce')
+    if data[list(REQUIRED)].isna().any().any():
+        raise ValueError('Required fields cannot be empty or invalid')
+    if (data[['quantity', 'unit_price']] < 0).any().any():
+        raise ValueError('Quantity and price must be nonnegative')
+    data['revenue'] = data['quantity'] * data['unit_price']
+    return data
+
+def summarize(data, dimension):
+    if dimension not in {'product', 'category', 'outlet'}:
+        raise ValueError('Unsupported dimension')
+    return data.groupby(dimension, as_index=False).agg(
+        revenue=('revenue', 'sum'), units=('quantity', 'sum')
+    ).sort_values('revenue', ascending=False)
+
+def monthly(data):
+    return data.groupby(data['date'].dt.to_period('M').astype(str))['revenue'].sum().sort_index()

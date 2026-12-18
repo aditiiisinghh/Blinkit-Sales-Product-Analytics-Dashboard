@@ -1,94 +1,38 @@
-# Blinkit Sales & Product Analytics Dashboard
+# Retail Sales & Product Analytics
 
-## Overview
+Explore sales, products, categories and outlets using a Streamlit dashboard and the existing Power BI report.
 
-This project presents an interactive Power BI dashboard built using Blinkit's retail sales dataset. The dashboard analyzes sales performance, customer purchasing behavior, outlet performance, and product trends to generate actionable business insights for decision-making.
+![Original Power BI dashboard preview](BlinkIT_Dashboard.png)
 
----
+The original report notes are preserved in [POWERBI.md](POWERBI.md).
 
-## Business Objectives
+## Getting started
 
-- Analyze overall sales performance across different outlets.
-- Compare product category performance.
-- Evaluate outlet type, size, and location impact on revenue.
-- Identify customer purchasing trends using business KPIs.
-- Support data-driven business decisions through interactive dashboards.
+Prerequisites include Python 3.12 or newer. Run the following from the repository root.
 
----
+```sh
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
 
-## Tools & Technologies
+## Usage
 
-- Power BI
-- SQL
-- Microsoft Excel
-- Power Query
-- DAX
+The included CSV is synthetic and released under this repository’s MIT license. Upload a CSV with date, product, category, outlet, quantity and unit_price columns. Revenue is quantity multiplied by unit price. The Power BI report and preview are retained from the original project.
 
----
+## Architecture
 
-## Key Performance Indicators (KPIs)
+analytics.py contains pure transformations. app.py renders the dashboard. data/sales.csv supplies synthetic transactions. tests/ covers aggregation and validation.
 
-- Total Sales
-- Total Orders
-- Average Order Value
-- Average Customer Rating
-- Sales by Outlet Type
-- Sales by Item Category
+## Verification
 
----
+```sh
+python -m pytest
+```
 
-## Dashboard Features
+## Contributing
 
-- Interactive KPI cards
-- Dynamic slicers and filters
-- Sales analysis by outlet type and location
-- Product category performance analysis
-- Customer rating analysis
-- Business insights dashboard
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local checks and issue guidance.
 
----
+## License and attribution
 
-## Dashboard Preview
-
-![Dashboard](BlinkIT_Dashboard.png)
-
----
-
-## Business Insights
-
-- Identified high-performing outlet types and locations.
-- Compared product category performance across stores.
-- Analyzed customer purchasing behavior using ratings and sales trends.
-- Highlighted business opportunities through KPI analysis.
-
----
-
-## Future Improvements
-
-- Customer Segmentation
-- Sales Forecasting
-- Inventory Analytics
-- Live Database Integration
-
----
-
-## Learning Outcome
-
-This project helped me understand:
-
-- Power BI Dashboard Development
-- Data Cleaning using Power Query
-- DAX Measures
-- Business KPI Analysis
-- Product & Sales Analytics
-- Data Visualization
-
----
-
-## Repository Contents
-
-- BlinkIT_Dashboard.pbix
-- BlinkIT_Dashboard.png
-- README.md
-
-
+Code is available under the [MIT License](LICENSE). Dependencies retain their respective licenses. This is an independent educational implementation by Aditi Singh.

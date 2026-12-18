@@ -1,0 +1,9 @@
+date,product,category,outlet,quantity,unit_price
+2025-01-05,Milk,Dairy,Central,12,55
+2025-01-09,Bread,Bakery,North,9,40
+2025-01-18,Rice,Staples,Central,8,85
+2025-02-03,Milk,Dairy,North,14,55
+2025-02-12,Bread,Bakery,Central,11,40
+2025-02-20,Rice,Staples,North,10,85
+2025-03-04,Yogurt,Dairy,Central,16,35
+2025-03-15,Bread,Bakery,North,13,40
