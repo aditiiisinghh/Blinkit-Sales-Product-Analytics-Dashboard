@@ -11,7 +11,7 @@ def prepare(frame):
     if missing:
         raise ValueError(f'Missing columns: {sorted(missing)}')
     data = frame.copy()
-    data['date'] = pd.to_datetime(data['date'], errors='coerce')
+    data['date'] = pd.to_datetime(data['date'], format='mixed', errors='coerce')
     for column in ['quantity', 'unit_price']:
         data[column] = pd.to_numeric(data[column], errors='coerce').astype(float)
     if data[list(REQUIRED)].isna().any().any():

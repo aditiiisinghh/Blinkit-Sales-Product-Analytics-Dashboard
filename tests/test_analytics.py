@@ -56,3 +56,13 @@ def test_filter_dates_includes_entire_boundary_days():
     assert filter_dates(data, date(2025, 2, 1), date(2025, 2, 2)).empty
     with pytest.raises(ValueError):
         filter_dates(data, date(2025, 1, 2), date(2025, 1, 1))
+
+
+def test_accepts_mixed_iso_dates_and_timestamps():
+    raw = pd.DataFrame([
+        ['2025-01-01', 'Milk', 'Dairy', 'A', 1, 2],
+        ['2025-01-02T12:30:00', 'Bread', 'Bakery', 'B', 2, 3],
+    ], columns=['date', 'product', 'category', 'outlet', 'quantity', 'unit_price'])
+    data = prepare(raw)
+    assert data['date'].dt.date.tolist() == [date(2025, 1, 1), date(2025, 1, 2)]
+    assert data['revenue'].sum() == 8
