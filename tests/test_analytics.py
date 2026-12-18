@@ -1,7 +1,10 @@
+from datetime import date
+
 import pandas as pd
 import pytest
-from datetime import date
-from analytics import prepare, summarize, monthly, filter_dates
+
+from analytics import filter_dates, monthly, prepare, summarize
+
 
 def test_revenue_and_groups():
     raw = pd.DataFrame([['2025-01-02','Milk','Dairy','A',2,5], ['2025-02-02','Milk','Dairy','B',3,5]], columns=['date','product','category','outlet','quantity','unit_price'])
@@ -26,6 +29,20 @@ def test_summary_rejects_unknown_dimension():
     data = prepare(pd.read_csv('data/sales.csv'))
     with pytest.raises(ValueError):
         summarize(data, 'unknown')
+
+
+@pytest.mark.parametrize('quantity,price', [(float('inf'), 1), (1, float('inf')), (1e308, 10)])
+def test_rejects_nonfinite_sales(quantity, price):
+    raw = pd.DataFrame([['2025-01-01', 'Milk', 'Dairy', 'A', quantity, price]],
+                       columns=['date', 'product', 'category', 'outlet', 'quantity', 'unit_price'])
+    with pytest.raises(ValueError, match='finite'):
+        prepare(raw)
+
+
+def test_large_integer_revenue_does_not_wrap():
+    raw = pd.DataFrame([['2025-01-01', 'Milk', 'Dairy', 'A', 2**62, 4]],
+                       columns=['date', 'product', 'category', 'outlet', 'quantity', 'unit_price'])
+    assert prepare(raw).revenue.iloc[0] == float(2**64)
 
 
 def test_filter_dates_includes_entire_boundary_days():

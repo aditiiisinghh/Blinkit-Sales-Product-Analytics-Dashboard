@@ -1,6 +1,8 @@
 """Pure data transformations for the retail dashboard."""
-import pandas as pd
+import math
 import sqlite3
+
+import pandas as pd
 
 REQUIRED = {'date', 'product', 'category', 'outlet', 'quantity', 'unit_price'}
 
@@ -11,12 +13,16 @@ def prepare(frame):
     data = frame.copy()
     data['date'] = pd.to_datetime(data['date'], errors='coerce')
     for column in ['quantity', 'unit_price']:
-        data[column] = pd.to_numeric(data[column], errors='coerce')
+        data[column] = pd.to_numeric(data[column], errors='coerce').astype(float)
     if data[list(REQUIRED)].isna().any().any():
         raise ValueError('Required fields cannot be empty or invalid')
+    if not all(math.isfinite(value) for col in ['quantity', 'unit_price'] for value in data[col]):
+        raise ValueError('Quantity and price must be finite')
     if (data[['quantity', 'unit_price']] < 0).any().any():
         raise ValueError('Quantity and price must be nonnegative')
     data['revenue'] = data['quantity'] * data['unit_price']
+    if not all(math.isfinite(value) for value in data['revenue']):
+        raise ValueError('Revenue must be finite')
     return data
 
 def summarize(data, dimension):
