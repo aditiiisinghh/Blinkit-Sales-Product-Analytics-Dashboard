@@ -33,3 +33,11 @@ def summarize(data, dimension):
 
 def monthly(data):
     return data.groupby(data['date'].dt.to_period('M').astype(str))['revenue'].sum().sort_index()
+
+
+def filter_dates(data, start, end):
+    """Return transactions on both boundary dates and between them."""
+    if start > end:
+        raise ValueError('Start date must not follow end date')
+    dates = data['date'].dt.date
+    return data.loc[(dates >= start) & (dates <= end)].copy()

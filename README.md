@@ -19,6 +19,8 @@ streamlit run app.py
 
 The included CSV is synthetic and released under this repository’s MIT license. Upload a CSV with date, product, category, outlet, quantity and unit_price columns. Revenue is quantity multiplied by unit price. The Power BI report and preview are retained from the original project.
 
+Use the sidebar to select a date range, categories and outlets. The download button exports the matching transactions as CSV, including computed revenue.
+
 ## Architecture
 
 analytics.py validates transactions and runs grouped SQL queries in an in-memory SQLite database. app.py renders the dashboard. data/sales.csv supplies synthetic transactions. tests/ covers aggregation and validation.
