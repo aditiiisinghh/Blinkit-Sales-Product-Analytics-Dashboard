@@ -19,6 +19,8 @@ streamlit run app.py
 
 The included CSV is synthetic and released under this repository’s MIT license. Upload a CSV with date, product, category, outlet, quantity and unit_price columns. Revenue is quantity multiplied by unit price. The Power BI report and preview are retained from the original project.
 
+Dates and timestamps are grouped by their source calendar day. Explicit timezone offsets are preserved as local wall time when assigning transactions to days.
+
 Use the sidebar to select a date range, categories and outlets. The download button exports the matching transactions as CSV, including computed revenue.
 
 ## Architecture

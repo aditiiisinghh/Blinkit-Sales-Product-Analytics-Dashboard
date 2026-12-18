@@ -66,3 +66,14 @@ def test_accepts_mixed_iso_dates_and_timestamps():
     data = prepare(raw)
     assert data['date'].dt.date.tolist() == [date(2025, 1, 1), date(2025, 1, 2)]
     assert data['revenue'].sum() == 8
+
+
+def test_mixed_timezone_offsets_keep_local_transaction_days():
+    raw = pd.DataFrame([
+        ['2025-01-01T23:30:00-05:00', 'A', 'C', 'X', 1, 2],
+        ['2025-01-02T00:30:00+05:30', 'B', 'C', 'X', 1, 3],
+        ['2025-01-03', 'C', 'C', 'X', 1, 4],
+    ], columns=['date', 'product', 'category', 'outlet', 'quantity', 'unit_price'])
+    data = prepare(raw)
+    assert data['date'].dt.date.tolist() == [date(2025, 1, d) for d in (1, 2, 3)]
+    assert filter_dates(data, date(2025, 1, 2), date(2025, 1, 2))['product'].tolist() == ['B']

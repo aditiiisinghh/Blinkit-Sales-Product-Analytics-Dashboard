@@ -6,12 +6,30 @@ import pandas as pd
 
 REQUIRED = {'date', 'product', 'category', 'outlet', 'quantity', 'unit_price'}
 
+def parse_transaction_dates(values):
+    """Keep each transaction's local date and time, including mixed offsets."""
+    try:
+        parsed = pd.to_datetime(values, format='mixed', errors='coerce')
+        if isinstance(parsed.dtype, pd.DatetimeTZDtype):
+            return parsed.dt.tz_localize(None)
+        if pd.api.types.is_datetime64_any_dtype(parsed.dtype):
+            return parsed
+    except ValueError:
+        pass  # Mixed offsets require parsing each value independently.
+
+    def local_timestamp(value):
+        timestamp = pd.to_datetime(value, format='mixed', errors='coerce')
+        if pd.isna(timestamp):
+            return pd.NaT
+        return timestamp.tz_localize(None) if timestamp.tzinfo else timestamp
+    return pd.to_datetime(values.map(local_timestamp), errors='coerce')
+
 def prepare(frame):
     missing = REQUIRED - set(frame.columns)
     if missing:
         raise ValueError(f'Missing columns: {sorted(missing)}')
     data = frame.copy()
-    data['date'] = pd.to_datetime(data['date'], format='mixed', errors='coerce')
+    data['date'] = parse_transaction_dates(data['date'])
     for column in ['quantity', 'unit_price']:
         data[column] = pd.to_numeric(data[column], errors='coerce').astype(float)
     if data[list(REQUIRED)].isna().any().any():
