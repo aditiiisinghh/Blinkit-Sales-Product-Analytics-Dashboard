@@ -1,5 +1,6 @@
 """Pure data transformations for the retail dashboard."""
 import pandas as pd
+import sqlite3
 
 REQUIRED = {'date', 'product', 'category', 'outlet', 'quantity', 'unit_price'}
 
@@ -21,9 +22,14 @@ def prepare(frame):
 def summarize(data, dimension):
     if dimension not in {'product', 'category', 'outlet'}:
         raise ValueError('Unsupported dimension')
-    return data.groupby(dimension, as_index=False).agg(
-        revenue=('revenue', 'sum'), units=('quantity', 'sum')
-    ).sort_values('revenue', ascending=False)
+    # Dimension names come from the fixed allowlist above.
+    with sqlite3.connect(':memory:') as connection:
+        data.to_sql('sales', connection, index=False)
+        return pd.read_sql_query(
+            f'SELECT {dimension}, SUM(revenue) AS revenue, SUM(quantity) AS units '
+            f'FROM sales GROUP BY {dimension} ORDER BY revenue DESC, {dimension} ASC',
+            connection,
+        )
 
 def monthly(data):
     return data.groupby(data['date'].dt.to_period('M').astype(str))['revenue'].sum().sort_index()

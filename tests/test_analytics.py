@@ -20,3 +20,8 @@ def test_invalid_input():
     raw.loc[0, 'quantity'] = 'bad'
     with pytest.raises(ValueError):
         prepare(raw)
+
+def test_summary_rejects_unknown_dimension():
+    data = prepare(pd.read_csv('data/sales.csv'))
+    with pytest.raises(ValueError):
+        summarize(data, 'unknown')

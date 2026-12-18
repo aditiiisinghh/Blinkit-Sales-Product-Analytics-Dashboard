@@ -21,7 +21,7 @@ The included CSV is synthetic and released under this repository’s MIT license
 
 ## Architecture
 
-analytics.py contains pure transformations. app.py renders the dashboard. data/sales.csv supplies synthetic transactions. tests/ covers aggregation and validation.
+analytics.py validates transactions and runs grouped SQL queries in an in-memory SQLite database. app.py renders the dashboard. data/sales.csv supplies synthetic transactions. tests/ covers aggregation and validation.
 
 ## Verification
 
